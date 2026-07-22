@@ -566,7 +566,14 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function todayStr(){return new Date().toISOString().slice(0,10);}
 function fmtDate(d){return new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});}
 // Images réelles de machines (par icône). Ajoute une entrée quand tu as une nouvelle photo.
-const IMGS={legpress:'exercises/legpress.jpg'};
+const IMGS={
+  legpress:'exercises/legpress.jpg',
+  chestpress:'exercises/chestpress.jpg',
+  pecdeck:'exercises/pecdeck.jpg',
+  latpull:'exercises/latpull.jpg',
+  row:'exercises/row.jpg',
+  shoulderpress:'exercises/shoulderpress.jpg'
+};
 function exoImg(exo){return IMGS[exo.icon]||null;}
 function icoTile(exo,size){const col=GROUPS[exo.groupe].color;const im=exoImg(exo);
   if(im)return `<span class="exo-ico exo-thumb"><img src="${im}" alt="" loading="lazy"></span>`;
