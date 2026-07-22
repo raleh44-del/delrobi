@@ -26,12 +26,12 @@ android {
     }
 }
 
-// Copie automatiquement l'app web (app-muscu.html) dans les assets avant chaque build.
-// Source unique : le fichier reste à la racine du dépôt.
+// Copie automatiquement l'app web (index.html) + les images de machines dans les assets.
+// Source unique : les fichiers restent à la racine du dépôt.
 tasks.register('syncWebApp', Copy) {
-    from file("${rootProject.projectDir}/../index.html")
     into file("${projectDir}/src/main/assets")
-    rename { 'index.html' }
+    from(file("${rootProject.projectDir}/../index.html")) { rename { 'index.html' } }
+    from(file("${rootProject.projectDir}/../exercises")) { into 'exercises' }
 }
 tasks.named('preBuild') {
     dependsOn 'syncWebApp'
