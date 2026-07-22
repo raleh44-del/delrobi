@@ -105,7 +105,7 @@ body{
 #sprog-txt{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;}
 /* onboarding accueil */
 .onboard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:6px 4px;box-shadow:var(--shadow);margin-bottom:14px;}
-.ob-title{font-size:14px;font-weight:800;padding:12px 14px 6px;}
+.onb-title{font-size:15px;font-weight:800;padding:12px 14px 6px;}
 .ob-step{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;border-top:1px solid var(--border);}
 .ob-num{width:26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none;}
 .ob-step.done .ob-num{background:var(--green);color:#fff;}
@@ -166,9 +166,48 @@ tr.done .vbtn{background:var(--green);border-color:var(--green);color:#fff;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 canvas{max-width:100%;display:block;}
 .hint{font-size:12px;color:var(--muted);margin:2px 4px 12px;line-height:1.5;}
+/* ===== ONBOARDING (questionnaire d'accueil) ===== */
+#onboarding{position:fixed;inset:0;z-index:100;background:var(--bg);max-width:480px;margin:0 auto;display:none;flex-direction:column;}
+#onboarding.show{display:flex;}
+.ob-top{display:flex;align-items:center;gap:14px;padding:18px 20px 8px;}
+.ob-back{background:none;border:none;font-size:26px;line-height:1;color:var(--text);cursor:pointer;width:28px;flex:none;}
+.ob-prog{flex:1;height:8px;border-radius:6px;background:var(--card2);overflow:hidden;border:1px solid var(--border);}
+.ob-prog i{display:block;height:100%;background:var(--blue);width:14%;transition:width .35s ease;border-radius:6px;}
+.ob-body{flex:1;overflow-y:auto;padding:14px 20px 8px;-webkit-overflow-scrolling:touch;}
+.ob-title{font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.12;margin:14px 2px 20px;}
+.ob-note{display:flex;gap:12px;align-items:flex-start;background:var(--blue-soft);border-radius:16px;padding:16px;margin-bottom:22px;}
+.ob-note .r{font-size:24px;flex:none;line-height:1;}
+.ob-note .t{font-size:13.5px;color:var(--text);line-height:1.45;font-weight:500;}
+.ob-card{display:flex;align-items:center;gap:16px;padding:18px 18px;border-radius:16px;border:2px solid var(--border);background:var(--card);cursor:pointer;margin-bottom:12px;box-shadow:var(--shadow);transition:border-color .12s;}
+.ob-card.on{border-color:var(--blue);}
+.ob-card .obic{font-size:26px;width:34px;text-align:center;flex:none;}
+.ob-card .obtx .t{font-weight:800;font-size:16.5px;line-height:1.2;}
+.ob-card .obtx .s{font-size:12.5px;color:var(--muted);margin-top:3px;}
+.ob-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.ob-sex{border-radius:18px;border:2px solid var(--border);background:var(--card);cursor:pointer;padding:22px 10px;text-align:center;box-shadow:var(--shadow);}
+.ob-sex.on{border-color:var(--blue);}
+.ob-sex .e{font-size:46px;line-height:1;}
+.ob-sex .l{font-weight:800;font-size:17px;margin-top:12px;}
+.ob-freq{padding:18px 8px;border-radius:14px;border:2px solid var(--border);background:var(--card);text-align:center;font-weight:800;font-size:15px;cursor:pointer;box-shadow:var(--shadow);}
+.ob-freq.on{border-color:var(--blue);color:var(--blue);}
+.ob-foot{padding:12px 20px calc(18px + env(safe-area-inset-bottom));}
+.ob-foot .btn{padding:16px;font-size:16px;border-radius:16px;}
+.ob-foot .btn:disabled{opacity:.4;}
+.ob-gen{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:30px;gap:26px;}
+.ob-ring{width:210px;height:210px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) 0%,var(--card2) 0);}
+.ob-ring-in{width:168px;height:168px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:42px;font-weight:800;}
 </style>
 </head>
 <body>
+
+<div id="onboarding">
+  <div class="ob-top">
+    <button class="ob-back" id="ob-back">←</button>
+    <div class="ob-prog"><i id="ob-prog-fill"></i></div>
+  </div>
+  <div class="ob-body" id="ob-body"></div>
+  <div class="ob-foot"><button class="btn btn-blue" id="ob-next" disabled>Prochain</button></div>
+</div>
 
 <div class="appbar">
   <h1>Del<span>robi</span></h1>
@@ -289,6 +328,10 @@ canvas{max-width:100%;display:block;}
     <div class="row" style="padding:6px 2px;border:none;">
       <div class="grow"><div class="t">Thème sombre</div><div class="s">Confort visuel en salle</div></div>
       <button class="btn btn-ghost btn-sm" style="width:auto;padding:8px 16px;" id="p-theme">Basculer</button>
+    </div>
+    <div class="row" style="padding:6px 2px;border:none;">
+      <div class="grow"><div class="t">Refaire l'introduction</div><div class="s">Relancer le questionnaire d'accueil</div></div>
+      <button class="btn btn-ghost btn-sm" style="width:auto;padding:8px 16px;" id="p-intro">Relancer</button>
     </div>
     <div class="row" style="padding:6px 2px;border:none;">
       <div class="grow"><div class="t">Réinitialiser</div><div class="s">Efface toutes les données locales</div></div>
@@ -494,8 +537,9 @@ const LIFTS = [
 
 /* ============ ÉTAT ============ */
 const DEFAULT = {
-  user:{name:'',weight:null,rest:90,theme:'light'},
+  user:{name:'',sex:null,height:null,age:null,weight:null,level:null,rest:90,theme:'light'},
   program:'masse',
+  onboarded:false,            // questionnaire d'accueil fait ?
   plan:{days:[0,2,4]},        // jours d'entraînement (0=Lun ... 6=Dim)
   trainTime:'18:00',           // heure d'entraînement (pour les compléments)
   supps:{whey:false,creatine:false},
@@ -526,11 +570,11 @@ function weekPlan(){const days=[...(S.plan?.days||[])].sort((a,b)=>a-b);const P=
   for(let i=0;i<7;i++){if(days.includes(i)){out.push({rest:false,si:P.days.length?t%P.days.length:0});t++;}else out.push({rest:true});}return out;}
 function nextTraining(){const wp=weekPlan();for(let k=1;k<=7;k++){const i=(todayIdx()+k)%7;if(!wp[i].rest)return{idx:i,si:wp[i].si};}return null;}
 function addMin(hhmm,m){const [h,mn]=(hhmm||'18:00').split(':').map(Number);const d=new Date(2000,0,1,h,mn+m);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
-function suppTimelineHTML(){const t=S.trainTime||'18:00',before=addMin(t,-30),after=addMin(t,75);const rows=[];
-  if(S.supps.whey)rows.push([before,'🥤','Shaker de whey — avant l\'entraînement']);
+function suppTimelineHTML(whey=S.supps.whey,creatine=S.supps.creatine,t=S.trainTime||'18:00'){const before=addMin(t,-30),after=addMin(t,75);const rows=[];
+  if(whey)rows.push([before,'🥤','Shaker de whey — avant l\'entraînement']);
   rows.push([t,'🏋️','Entraînement']);
-  if(S.supps.whey)rows.push([after,'🥤','Shaker de whey — après l\'entraînement']);
-  if(S.supps.creatine)rows.push([after,'💊','Créatine (3–5 g) — après']);
+  if(whey)rows.push([after,'🥤','Shaker de whey — après l\'entraînement']);
+  if(creatine)rows.push([after,'💊','Créatine (3–5 g) — après']);
   return '<div class="card" style="margin-bottom:0;">'+rows.map(r=>`<div class="supp-row"><span class="supp-time">${r[0]}</span><span class="supp-emoji">${r[1]}</span><span class="grow" style="font-size:13.5px;font-weight:600;">${r[2]}</span></div>`).join('')+'</div>';}
 
 function predictedWeight(exo){
@@ -606,12 +650,10 @@ function renderOnboard(){
   if(S.history.length>0){box.style.display='none';return;}
   box.style.display='';
   const testDone=Object.keys(S.tests).length>0;
-  box.innerHTML=`<div class="ob-title">🚀 Bien démarrer en 3 étapes</div>
-    <div class="ob-step" onclick="go('programme')"><span class="ob-num">1</span>
-      <div class="grow"><div class="t">Choisis ton objectif</div><div class="s">Perte de poids, prise de masse ou cardio</div></div><span class="chev">›</span></div>
-    <div class="ob-step ${testDone?'done':''}" onclick="go('profil')"><span class="ob-num">${testDone?'✓':'2'}</span>
+  box.innerHTML=`<div class="onb-title">🚀 Prêt à commencer</div>
+    <div class="ob-step ${testDone?'done':''}" onclick="go('profil')"><span class="ob-num">${testDone?'✓':'1'}</span>
       <div class="grow"><div class="t">Fais ton test de force</div><div class="s">Pour des poids adaptés à ton niveau</div></div><span class="chev">›</span></div>
-    <div class="ob-step" onclick="startSession(nextDayIndex())"><span class="ob-num">3</span>
+    <div class="ob-step" onclick="startSession(nextDayIndex())"><span class="ob-num">2</span>
       <div class="grow"><div class="t">Lance ta première séance</div><div class="s">Suis les machines une par une, valide chaque série</div></div><span class="chev">›</span></div>`;
 }
 function renderWeekStrip(){
@@ -824,15 +866,116 @@ function renderProfil(){
 $('#p-save').onclick=()=>{S.user.name=$('#p-name').value.trim();S.user.weight=parseFloat($('#p-weight').value)||null;S.program=$('#p-goal').value;S.user.rest=parseInt($('#p-rest').value)||90;save();toast('Profil enregistré ✓');};
 $('#p-theme').onclick=toggleTheme;
 $('#p-reset').onclick=()=>{if(confirm('Effacer TOUTES les données ?')){localStorage.removeItem('delrobi');S=structuredClone(DEFAULT);applyTheme();go('accueil');toast('Données réinitialisées');}};
+$('#p-intro').onclick=()=>startOnboarding();
 
 /* ============ THÈME ============ */
 function applyTheme(){document.documentElement.classList.toggle('dark',S.user.theme==='dark');$('#themeBtn').textContent=S.user.theme==='dark'?'☀️':'🌙';}
 function toggleTheme(){S.user.theme=S.user.theme==='dark'?'light':'dark';save();applyTheme();if($('#s-stats').classList.contains('active'))renderStats();}
 $('#themeBtn').onclick=toggleTheme;
 
+/* ============ ONBOARDING (questionnaire d'accueil) ============ */
+const OB_OBJ=[
+  {key:'masse',emoji:'💪',label:'Prendre du muscle'},
+  {key:'perte',emoji:'🔥',label:'Perdre du poids / sécher'},
+  {key:'cardio',emoji:'❤️',label:'Cardio, santé & bien-être'},
+  {key:'femmes',emoji:'🍑',label:'Galber mes fessiers'},
+  {key:'hommes',emoji:'🏋️',label:'Volume haut du corps'},
+];
+const OB_LEVELS=[
+  {key:'debutant',ic:'⚡',label:'Débutant',desc:'Moins de 6 mois d\'expérience',rest:100},
+  {key:'intermediaire',ic:'⚡⚡',label:'Intermédiaire',desc:'6 mois à 2 ans d\'expérience',rest:90},
+  {key:'avance',ic:'⚡⚡⚡',label:'Avancé',desc:'Plus de 2 ans d\'expérience',rest:75},
+];
+const FREQMAP={3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4]};
+let ob={}, obStep=0;
+function sameFreq(f){return JSON.stringify(ob.days)===JSON.stringify(FREQMAP[f]);}
+function startOnboarding(){
+  ob={sex:S.user.sex,objectif:null,height:S.user.height,weight:S.user.weight,age:S.user.age,level:S.user.level,
+      days:[...(S.plan.days||[0,2,4])],whey:S.supps.whey,creatine:S.supps.creatine,trainTime:S.trainTime||'18:00'};
+  obStep=0;$('#onboarding').classList.add('show');obRender();
+}
+function obDaysRender(){const el=$('#ob-days');if(!el)return;el.innerHTML=WEEKDAYS.map((d,i)=>`<div class="dc ${ob.days.includes(i)?'on':''}" data-day="${i}">${d}</div>`).join('');}
+function obSupp(){const el=$('#ob-supp');if(!el)return;el.innerHTML=(ob.whey||ob.creatine)?('<p class="hint" style="margin:12px 2px 8px;">Tes rappels de prise :</p>'+suppTimelineHTML(ob.whey,ob.creatine,ob.trainTime)):'';}
+function obRender(){
+  $('#ob-prog-fill').style.width=Math.round((obStep+1)/7*100)+'%';
+  $('#ob-back').style.visibility=(obStep>0&&obStep<6)?'visible':'hidden';
+  const next=$('#ob-next');next.style.display=obStep===6?'none':'block';next.textContent='Prochain';
+  const b=$('#ob-body');b.scrollTop=0;
+  if(obStep===0){
+    b.innerHTML=`<div class="ob-title">Quel est ton sexe ?</div>
+      <div class="ob-note"><span class="r">🤖</span><span class="t">Connaître ton sexe nous aide à adapter l'intensité selon ton métabolisme.</span></div>
+      <div class="ob-two">
+        <div class="ob-sex ${ob.sex==='homme'?'on':''}" data-sex="homme"><div class="e">🧔</div><div class="l">Homme</div></div>
+        <div class="ob-sex ${ob.sex==='femme'?'on':''}" data-sex="femme"><div class="e">👩</div><div class="l">Femme</div></div>
+      </div>`;
+    next.disabled=!ob.sex;
+  }else if(obStep===1){
+    b.innerHTML=`<div class="ob-title">Quel est ton objectif principal ?</div>`+OB_OBJ.map(o=>`<div class="ob-card ${ob.objectif===o.key?'on':''}" data-obj="${o.key}"><span class="obic">${o.emoji}</span><div class="obtx"><div class="t">${o.label}</div></div></div>`).join('');
+    next.disabled=!ob.objectif;
+  }else if(obStep===2){
+    b.innerHTML=`<div class="ob-title">Tes mensurations</div>
+      <div class="ob-note"><span class="r">📏</span><span class="t">Pour estimer tes besoins et personnaliser tes charges.</span></div>
+      <div class="ob-two"><div class="field"><label>Taille (cm)</label><input id="ob-h" type="number" inputmode="numeric" value="${ob.height??''}" placeholder="184"></div>
+      <div class="field"><label>Poids (kg)</label><input id="ob-w" type="number" inputmode="decimal" value="${ob.weight??''}" placeholder="95"></div></div>
+      <div class="field"><label>Âge (optionnel)</label><input id="ob-a" type="number" inputmode="numeric" value="${ob.age??''}" placeholder="25"></div>`;
+    const upd=()=>{next.disabled=!(ob.height&&ob.weight);};
+    $('#ob-h').oninput=e=>{ob.height=+e.target.value||null;upd();};
+    $('#ob-w').oninput=e=>{ob.weight=+e.target.value||null;upd();};
+    $('#ob-a').oninput=e=>{ob.age=+e.target.value||null;};
+    upd();
+  }else if(obStep===3){
+    b.innerHTML=`<div class="ob-title">Quel est ton niveau ?</div>`+OB_LEVELS.map(l=>`<div class="ob-card ${ob.level===l.key?'on':''}" data-lvl="${l.key}"><span class="obic">${l.ic}</span><div class="obtx"><div class="t">${l.label}</div><div class="s">${l.desc}</div></div></div>`).join('');
+    next.disabled=!ob.level;
+  }else if(obStep===4){
+    b.innerHTML=`<div class="ob-title">Combien de jours par semaine ?</div>
+      <div class="ob-two">${[3,4,5].map(f=>`<div class="ob-freq ${sameFreq(f)?'on':''}" data-freq="${f}">${f} jours</div>`).join('')}<div class="ob-freq ${(!sameFreq(3)&&!sameFreq(4)&&!sameFreq(5))?'on':''}" data-freq="0">Perso</div></div>
+      <p class="hint" style="margin:16px 2px 10px;">Choisis les jours où tu iras à la salle :</p>
+      <div class="daychips" id="ob-days"></div>`;
+    obDaysRender();next.disabled=!ob.days.length;
+  }else if(obStep===5){
+    b.innerHTML=`<div class="ob-title">Tu prends des compléments ?</div>
+      <div class="ob-note"><span class="r">🥤</span><span class="t">On te rappellera quand les prendre autour de ton entraînement (avant / après).</span></div>
+      <div class="field"><label>Heure d'entraînement</label><input id="ob-time" type="time" value="${ob.trainTime}"></div>
+      <div class="toggles" style="margin-bottom:6px;"><div class="tg ${ob.whey?'on':''}" id="ob-whey">🥤 Whey</div><div class="tg ${ob.creatine?'on':''}" id="ob-crea">💊 Créatine</div></div>
+      <div id="ob-supp"></div>`;
+    $('#ob-time').onchange=e=>{ob.trainTime=e.target.value||'18:00';obSupp();};
+    $('#ob-whey').onclick=()=>{ob.whey=!ob.whey;$('#ob-whey').classList.toggle('on',ob.whey);obSupp();};
+    $('#ob-crea').onclick=()=>{ob.creatine=!ob.creatine;$('#ob-crea').classList.toggle('on',ob.creatine);obSupp();};
+    obSupp();next.disabled=false;
+  }else if(obStep===6){obGenerate();}
+}
+function obGenerate(){
+  $('#ob-next').style.display='none';$('#ob-back').style.visibility='hidden';
+  const P=PROGRAMMES[ob.objectif];
+  $('#ob-body').innerHTML=`<div class="ob-gen"><div class="ob-title" style="text-align:center;margin-bottom:0;">Ton coach prépare ton programme…</div>
+    <div class="ob-ring" id="ob-ring"><div class="ob-ring-in" id="ob-ring-in">0%</div></div>
+    <div class="ob-note" style="margin:0;"><span class="r">${P.emoji}</span><span class="t"><b>${P.label}</b> — ${P.desc}</span></div></div>`;
+  let p=0;const ring=$('#ob-ring'),ni=$('#ob-ring-in');
+  const iv=setInterval(()=>{p=Math.min(100,p+2);ring.style.background=`conic-gradient(var(--blue) ${p}%, var(--card2) 0)`;ni.textContent=p+'%';if(p>=100){clearInterval(iv);setTimeout(obFinish,450);}},38);
+}
+function obFinish(){
+  S.program=ob.objectif;
+  S.user.sex=ob.sex;S.user.height=ob.height||null;S.user.age=ob.age||null;S.user.weight=ob.weight||S.user.weight;S.user.level=ob.level;
+  const lv=OB_LEVELS.find(l=>l.key===ob.level);if(lv)S.user.rest=lv.rest;
+  S.plan.days=ob.days.length?ob.days:[0,2,4];
+  S.supps={whey:ob.whey,creatine:ob.creatine};S.trainTime=ob.trainTime||'18:00';
+  S.onboarded=true;save();
+  $('#onboarding').classList.remove('show');
+  go('accueil');toast('Programme prêt 💪');
+}
+$('#ob-body').addEventListener('click',e=>{
+  const sx=e.target.closest('.ob-sex');if(sx){ob.sex=sx.dataset.sex;if(!ob.objectif)ob.objectif=ob.sex==='femme'?'femmes':'masse';obRender();return;}
+  const oc=e.target.closest('.ob-card');if(oc){if(oc.dataset.obj)ob.objectif=oc.dataset.obj;if(oc.dataset.lvl)ob.level=oc.dataset.lvl;obRender();return;}
+  const fq=e.target.closest('.ob-freq');if(fq){const f=+fq.dataset.freq;if(f)ob.days=[...FREQMAP[f]];obRender();return;}
+  const dc=e.target.closest('#ob-days .dc');if(dc){const i=+dc.dataset.day;const s=new Set(ob.days);s.has(i)?s.delete(i):s.add(i);ob.days=[...s].sort((a,b)=>a-b);obRender();return;}
+});
+$('#ob-next').onclick=()=>{if(obStep<6){obStep++;obRender();}};
+$('#ob-back').onclick=()=>{if(obStep>0){obStep--;obRender();}};
+
 /* ============ INIT ============ */
 applyTheme();
-if(S.active){renderSession();$$('.screen').forEach(s=>s.classList.remove('active'));$('#s-session').classList.add('active');$$('#nav button').forEach(b=>b.classList.remove('on'));}
+if(!S.onboarded){startOnboarding();}
+else if(S.active){renderSession();$$('.screen').forEach(s=>s.classList.remove('active'));$('#s-session').classList.add('active');$$('#nav button').forEach(b=>b.classList.remove('on'));}
 else renderAccueil();
 </script>
 </body>
